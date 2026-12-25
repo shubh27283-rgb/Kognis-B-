@@ -24,6 +24,10 @@ export const appConfig = {
   messagingSenderId: envConfig.messagingSenderId || "",
   appId: envConfig.appId || "",
   googleClientId,
+  /* app.js reads appConfig.auth.clientId and appConfig.store — expose the
+     injected ID under the shape the bootstrap expects. Accepts either key
+     (clientId or googleClientId) plus the Vite env var. */
+  auth: { clientId: envConfig.clientId || envConfig.googleClientId || viteClientId || "" },
 };
 
 if (typeof window !== "undefined") {
