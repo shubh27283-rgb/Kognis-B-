@@ -34,26 +34,28 @@ let idToken=null, profile=null;
 export function initAuth(onAuthed, onSignedOut){
   const btnHost=document.getElementById('gsiBtn');
   if(!CLIENT_ID) CLIENT_ID = (FALLBACK_CLIENT_ID || '').trim(); // pull injected ID from config.js
-  if(!CLIENT_ID || !window.google?.accounts?.id){
-    setStatus('Auth not configured — set clientId via configureAuth()', true);
-    btnHost.innerHTML='<p class="hint">Sign-in unavailable: Google Identity Services is not configured.</p>';
+  if(!CLIENT_ID){
+    setStatus('Auth not configured — set clientId in window.KOGNIS_CONFIG (index.html)', true);
+    btnHost.innerHTML='<p class="hint">Sign-in unavailable: no Google client ID configured. Open index.html and paste your OAuth Web client ID into window.KOGNIS_CONFIG.clientId.</p>';
     return;
   }
-  // Ensure the Google Identity Services SDK is actually present before initializing.
+  // The GSI <script> tag is async/defer, so window.google may not exist yet at
+  // module load. Always wait for the SDK instead of checking it synchronously.
   loadGsiScript().then(() => {
-  window.google.accounts.id.initialize({
-    client_id: CLIENT_ID,
-    callback: async (resp)=>{
-      idToken = resp.credential;
-      try{
-        const payload = JSON.parse(atob(idToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-        profile = { displayName: payload.name || payload.email, email: payload.email, sub: payload.sub };
-        await loadUser(payload.sub);
-        onAuthed(profile);
-      }catch(e){ setStatus('Sign-in failed', true); }
-    }
-  });
-  window.google.accounts.id.renderButton(btnHost,{theme:'outline',size:'large',text:'signin_with'});
+    if(!window.google?.accounts?.id) throw new Error('GSI SDK did not initialize');
+    window.google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: async (resp)=>{
+        idToken = resp.credential;
+        try{
+          const payload = JSON.parse(atob(idToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+          profile = { displayName: payload.name || payload.email, email: payload.email, sub: payload.sub };
+          await loadUser(payload.sub);
+          onAuthed(profile);
+        }catch(e){ setStatus('Sign-in failed', true); }
+      }
+    });
+    window.google.accounts.id.renderButton(btnHost,{theme:'outline',size:'large',text:'signin_with'});
   }).catch((e) => {
     setStatus('Auth unavailable: ' + e.message, true);
     btnHost.innerHTML='<p class="hint">Sign-in unavailable: Google Identity Services failed to load.</p>';
