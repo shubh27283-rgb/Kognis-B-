@@ -1,16 +1,28 @@
-/* config.js — the single place the host page injects credentials/backend.
-   Override at runtime before app.js boots via window.KOGNIS_CONFIG (merged in).
-   Nothing here is a placeholder credential: both ids are empty until the host
-   (or window.KOGNIS_CONFIG) supplies real values. */
-const HOST = (typeof window !== 'undefined' && window.KOGNIS_CONFIG) || {};
+/* config.js — Firebase config for Kognis (kognis-88c00).
+   Keeps appConfig exported so app.js imports remain compatible. */
+
+export const firebaseConfig = {
+  apiKey: "AIzaSyC7SOqIx9V-Wv6Chvt-3Cnfz9st7ZMLoEU",
+  authDomain: "kognis-88c00.firebaseapp.com",
+  projectId: "kognis-88c00",
+  storageBucket: "kognis-88c00.firebasestorage.app",
+  messagingSenderId: "620848174390",
+  appId: "1:620848174390:web:53c709c99126f2105f8f97",
+  measurementId: "G-8YSE9PGWZ3"
+};
+
+const HOST = (typeof window !== "undefined" && window.KOGNIS_CONFIG) || {};
 
 export const appConfig = {
+  firebase: firebaseConfig,
   auth: {
-    clientId: typeof HOST.clientId === 'string' ? HOST.clientId : ''
+    clientId: typeof HOST.clientId === "string" ? HOST.clientId : ""
   },
   store: {
-    type:    HOST.storeType    || 'none',   // 'firestore-rest' | 'supabase' | 'none'
-    endpoint: HOST.storeEndpoint || '',
-    apiKey:  HOST.storeApiKey  || ''
+    type: HOST.storeType || "firestore-rest",
+    endpoint:
+      HOST.storeEndpoint ||
+      `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`,
+    apiKey: HOST.storeApiKey || firebaseConfig.apiKey
   }
 };
